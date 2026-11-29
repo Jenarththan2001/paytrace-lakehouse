@@ -87,6 +87,13 @@ def base_payment(rng, senders, day, pid):
     }
 
 
+def reroute(rng, p):
+    """After swapping the sender, keep the receiver in a different country."""
+    if p["bene_country"] == p["sender"]["country"]:
+        p["bene_country"] = rng.choice([c for c in COUNTRIES if c != p["sender"]["country"]])
+        p["bene_bic"] = bic(rng, p["bene_country"])
+
+
 def tag(p, name):
     p["anomaly"] = f'{p["anomaly"]}|{name}' if p["anomaly"] else name
 
@@ -145,6 +152,7 @@ def generate(days, per_day, seed, start):
                 counter += 1
                 p = base_payment(rng, senders, day, f"PT{counter:08d}")
                 p.update(sender=s, ccy="USD", amount=round(rng.uniform(9_000, 9_900), 2))
+                reroute(rng, p)
                 tag(p, "structuring")
                 payments.append(p)
         for _ in range(max(1, per_day // 150)):  # velocity
@@ -155,6 +163,7 @@ def generate(days, per_day, seed, start):
                 p = base_payment(rng, senders, day, f"PT{counter:08d}")
                 p["ts"] = datetime.combine(day, datetime.min.time()) + timedelta(seconds=t0 + k * rng.randint(20, 90))
                 p.update(sender=s)
+                reroute(rng, p)
                 tag(p, "velocity")
                 payments.append(p)
         for p in rng.sample(payments, max(1, per_day // 200)):  # sanctioned

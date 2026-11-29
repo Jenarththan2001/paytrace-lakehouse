@@ -1,0 +1,5 @@
+rule,true_positives,false_positives,false_negatives,precision,recall,f1
+structuring,1278,19,0,0.9854,1.0,0.9926
+velocity,2110,26,0,0.9878,1.0,0.9939
+sanctioned,140,0,0,1.0,1.0,1.0
+high_risk,140,0,0,1.0,1.0,1.0

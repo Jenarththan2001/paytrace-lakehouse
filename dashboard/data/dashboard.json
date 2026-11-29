@@ -1,0 +1,385 @@
+{
+  "period": [
+    "2026-11-01",
+    "2026-11-14"
+  ],
+  "kpis": {
+    "payments": 31192,
+    "total_usd": 68945352.27,
+    "flagged": 3694,
+    "flagged_rate": 0.11842780200051295,
+    "quarantined": 197,
+    "quarantine_rate": 0.006233979937343755,
+    "duplicates": 212,
+    "received": 31601
+  },
+  "daily": [
+    {
+      "date": "2026-11-01",
+      "payments": 2231,
+      "total_usd": 4755628.9,
+      "avg7": 4755628.9,
+      "flagged": 274
+    },
+    {
+      "date": "2026-11-02",
+      "payments": 2225,
+      "total_usd": 5355903.58,
+      "avg7": 5055766.24,
+      "flagged": 262
+    },
+    {
+      "date": "2026-11-03",
+      "payments": 2205,
+      "total_usd": 5104139.7,
+      "avg7": 5071890.73,
+      "flagged": 246
+    },
+    {
+      "date": "2026-11-04",
+      "payments": 2238,
+      "total_usd": 5054368.85,
+      "avg7": 5067510.26,
+      "flagged": 270
+    },
+    {
+      "date": "2026-11-05",
+      "payments": 2239,
+      "total_usd": 4809765.93,
+      "avg7": 5015961.39,
+      "flagged": 277
+    },
+    {
+      "date": "2026-11-06",
+      "payments": 2218,
+      "total_usd": 4892215.44,
+      "avg7": 4995337.07,
+      "flagged": 245
+    },
+    {
+      "date": "2026-11-07",
+      "payments": 2237,
+      "total_usd": 5311544.88,
+      "avg7": 5040509.61,
+      "flagged": 267
+    },
+    {
+      "date": "2026-11-08",
+      "payments": 2228,
+      "total_usd": 4934696.03,
+      "avg7": 5066090.63,
+      "flagged": 264
+    },
+    {
+      "date": "2026-11-09",
+      "payments": 2242,
+      "total_usd": 4692196.6,
+      "avg7": 4971275.35,
+      "flagged": 276
+    },
+    {
+      "date": "2026-11-10",
+      "payments": 2216,
+      "total_usd": 4962715.19,
+      "avg7": 4951071.85,
+      "flagged": 251
+    },
+    {
+      "date": "2026-11-11",
+      "payments": 2223,
+      "total_usd": 4722563.78,
+      "avg7": 4903671.12,
+      "flagged": 264
+    },
+    {
+      "date": "2026-11-12",
+      "payments": 2216,
+      "total_usd": 4756076.4,
+      "avg7": 4896001.19,
+      "flagged": 257
+    },
+    {
+      "date": "2026-11-13",
+      "payments": 2226,
+      "total_usd": 4639606.9,
+      "avg7": 4859914.25,
+      "flagged": 266
+    },
+    {
+      "date": "2026-11-14",
+      "payments": 2248,
+      "total_usd": 4953930.09,
+      "avg7": 4808826.43,
+      "flagged": 275
+    }
+  ],
+  "flags_by_day": [
+    {
+      "date": "2026-11-01",
+      "structuring": 100,
+      "velocity": 154,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-02",
+      "structuring": 94,
+      "velocity": 148,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-03",
+      "structuring": 94,
+      "velocity": 134,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-04",
+      "structuring": 95,
+      "velocity": 156,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-05",
+      "structuring": 87,
+      "velocity": 171,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-06",
+      "structuring": 82,
+      "velocity": 144,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-07",
+      "structuring": 92,
+      "velocity": 156,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-08",
+      "structuring": 95,
+      "velocity": 152,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-09",
+      "structuring": 93,
+      "velocity": 166,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-10",
+      "structuring": 89,
+      "velocity": 146,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-11",
+      "structuring": 95,
+      "velocity": 149,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-12",
+      "structuring": 86,
+      "velocity": 151,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-13",
+      "structuring": 94,
+      "velocity": 154,
+      "sanctioned": 10,
+      "high_risk": 10
+    },
+    {
+      "date": "2026-11-14",
+      "structuring": 101,
+      "velocity": 155,
+      "sanctioned": 10,
+      "high_risk": 10
+    }
+  ],
+  "corridors": [
+    {
+      "from": "AU",
+      "to": "JP",
+      "payments": 207,
+      "flagged": 34,
+      "rate": 0.1643,
+      "total_usd": 535800.43
+    },
+    {
+      "from": "IN",
+      "to": "FR",
+      "payments": 199,
+      "flagged": 32,
+      "rate": 0.1608,
+      "total_usd": 442518.81
+    },
+    {
+      "from": "LK",
+      "to": "IN",
+      "payments": 269,
+      "flagged": 42,
+      "rate": 0.1561,
+      "total_usd": 649805.04
+    },
+    {
+      "from": "CA",
+      "to": "US",
+      "payments": 233,
+      "flagged": 36,
+      "rate": 0.1545,
+      "total_usd": 664469.67
+    },
+    {
+      "from": "LK",
+      "to": "AE",
+      "payments": 268,
+      "flagged": 41,
+      "rate": 0.153,
+      "total_usd": 564562.71
+    },
+    {
+      "from": "FR",
+      "to": "SG",
+      "payments": 264,
+      "flagged": 40,
+      "rate": 0.1515,
+      "total_usd": 493060.49
+    },
+    {
+      "from": "FR",
+      "to": "GB",
+      "payments": 245,
+      "flagged": 37,
+      "rate": 0.151,
+      "total_usd": 625023.73
+    },
+    {
+      "from": "CH",
+      "to": "FR",
+      "payments": 240,
+      "flagged": 36,
+      "rate": 0.15,
+      "total_usd": 563508.06
+    },
+    {
+      "from": "LK",
+      "to": "CH",
+      "payments": 254,
+      "flagged": 38,
+      "rate": 0.1496,
+      "total_usd": 564375.16
+    },
+    {
+      "from": "FR",
+      "to": "JP",
+      "payments": 243,
+      "flagged": 36,
+      "rate": 0.1481,
+      "total_usd": 609513.87
+    }
+  ],
+  "rules": [
+    {
+      "rule": "structuring",
+      "true_positives": 1278,
+      "false_positives": 19,
+      "false_negatives": 0,
+      "precision": 0.9854,
+      "recall": 1.0,
+      "f1": 0.9926
+    },
+    {
+      "rule": "velocity",
+      "true_positives": 2110,
+      "false_positives": 26,
+      "false_negatives": 0,
+      "precision": 0.9878,
+      "recall": 1.0,
+      "f1": 0.9939
+    },
+    {
+      "rule": "sanctioned",
+      "true_positives": 140,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "rule": "high_risk",
+      "true_positives": 140,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "reconciliation": {
+    "days": 28,
+    "balanced": 28
+  },
+  "quarantine": [
+    {
+      "reason": "missing field CdtTrfTxInf/CdtrAcct/Id/Othr/Id",
+      "messages": 197
+    }
+  ],
+  "checks": [
+    {
+      "name": "row reconciliation: bronze = silver + quarantine + duplicates",
+      "passed": true,
+      "detail": "31601 = 31192 + 197 + 212"
+    },
+    {
+      "name": "payment_id is unique in silver",
+      "passed": true,
+      "detail": "31192 rows"
+    },
+    {
+      "name": "no nulls in key columns",
+      "passed": true,
+      "detail": "0 rows with nulls"
+    },
+    {
+      "name": "all amounts positive",
+      "passed": true,
+      "detail": "0 rows"
+    },
+    {
+      "name": "quarantine rate below 5%",
+      "passed": true,
+      "detail": "0.62%"
+    }
+  ],
+  "dq_evaluation": {
+    "malformed": {
+      "injected": 196,
+      "quarantined": 196,
+      "recall": 1.0
+    },
+    "duplicates": {
+      "injected": 213,
+      "detected": 212,
+      "recall": 0.9953
+    }
+  }
+}

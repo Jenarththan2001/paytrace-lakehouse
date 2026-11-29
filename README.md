@@ -25,30 +25,38 @@ PYTHONPATH=src pytest -q tests
 ```
 Set `PAYTRACE_LAKE=/some/path` to put the lake outside the repo.
 
-## Results (14 days, 31,580 messages)
+## Results (14 days, 31,601 messages)
 | Layer | Output |
 |---|---|
-| Bronze | 31,580 raw messages (70% `pacs.008` XML, 30% MT103) |
-| Silver | 31,197 clean unique payments in USD, 172 quarantined with reasons, 211 duplicates kept apart |
+| Bronze | 31,601 raw messages (70% `pacs.008` XML, 30% MT103) |
+| Silver | 31,192 clean unique payments in USD, 197 quarantined with reasons, 212 duplicates kept apart |
 | Gold | scored and flagged payments, daily reconciliation (all days balanced), corridor risk ranking, daily volume with a 7-day moving average |
 
 Detection rules (plain SQL in `src/paytrace/sql/`) scored against the generator's answer key:
 
 | Rule | Precision | Recall |
 |---|---|---|
-| Structuring (3+ payments of 9,000 to 9,999 USD within 24 h) | 0.988 | 1.000 |
-| Velocity (6+ payments in a session with gaps under 10 min) | 0.987 | 1.000 |
+| Structuring (3+ payments of 9,000 to 9,999 USD within 24 h) | 0.985 | 1.000 |
+| Velocity (6+ payments in a session with gaps under 10 min) | 0.988 | 1.000 |
 | Sanctions (exact name match against OFAC SDN names and aliases) | 1.000 | 1.000 |
 | High-risk country (FATF call-for-action list) | 1.000 | 1.000 |
 
 **Read these numbers carefully.** The data is synthetic and the anomalies were injected by the same author who wrote the rules, so recall near 1.0 shows the rules work as designed, not that they would catch real fraud. The structuring false positives are ordinary payments just under the threshold from a sender who also structured within 24 hours. Real evaluation would need labelled real data, fuzzy name matching and tuned thresholds.
+
+## Dashboards
+![PayTrace dashboard](docs/dashboard.png)
+
+- **HTML dashboard:** open [`dashboard/index.html`](dashboard/index.html) in a browser. It is one self-contained file with no dependencies, supports light and dark themes, and has a table view and tooltips on every chart.
+- **Power BI:** the gold tables are exported as CSV in [`dashboard/data/`](dashboard/data), and [`docs/powerbi.md`](docs/powerbi.md) walks through the model, DAX measures and page layout.
+- Regenerate both with `PYTHONPATH=src python -m paytrace.export` after a pipeline run.
 
 ## Plan
 1. Reference data download (done)
 2. Payment message generator with injected errors and ground-truth labels (done)
 3. Bronze ingestion, silver cleaning, USD conversion and data quality checks (done)
 4. Gold tables: reconciliation, structuring and velocity flags, corridor stats (done)
-5. CI, dashboard and write-up
+5. Dashboards: HTML (done) and Power BI (guide written, report to be built)
+6. CI and architecture diagram
 
 ## License
 MIT

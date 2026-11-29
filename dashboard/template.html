@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayTrace Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --good: #006c10; --bad: #dc3c3d; --wash: rgba(11,11,11,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --good: #53c556; --bad: #dc3c3d; --wash: rgba(255,255,255,0.06);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --good: #53c556; --bad: #dc3c3d; --wash: rgba(255,255,255,0.06);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+.sub { color: var(--ink-2); margin: 0; max-width: 70ch; }
+button.theme { background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 20px 0 16px; }
+.kpis > *, .grid > * { min-width: 0; }
+.card { overflow-x: auto; }
+.tile, .card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 600; margin: 2px 0; }
+.tile .note { color: var(--ink-2); font-size: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+.card h2 { font-size: 15px; margin: 0; font-weight: 600; }
+.card .desc { color: var(--ink-2); font-size: 13px; margin: 2px 0 10px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; color: var(--ink-2); font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-rect { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.key-line { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--ink-2); font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; }
+svg text.val { fill: var(--ink); font-weight: 600; }
+.chart { position: relative; }
+details { margin-top: 10px; }
+summary { color: var(--ink-2); cursor: pointer; font-size: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; margin-top: 6px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink-2); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.wide { grid-column: 1 / -1; }
+.status { white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+.status.ok { color: var(--good); }
+.status.fail { color: var(--bad); }
+.caveat { background: var(--wash); border-radius: 8px; padding: 10px 12px; color: var(--ink-2); font-size: 12px; margin-top: 10px; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18); display: none; max-width: 260px; }
+#tip .t { color: var(--ink-2); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+#tip .r b { font-weight: 600; margin-left: 12px; font-variant-numeric: tabular-nums; }
+#tip .k { width: 12px; height: 2px; display: inline-block; margin-right: 6px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>PayTrace: payment monitoring</h1>
+    <p class="sub" id="subtitle"></p>
+  </div>
+  <button class="theme" id="theme" type="button">Toggle theme</button>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+<section class="grid">
+  <article class="card wide">
+    <h2>Daily payment value</h2>
+    <p class="desc">Total value of clean payments per day in USD (converted with ECB rates), with a 7-day moving average.</p>
+    <div class="legend" id="lg-daily"></div>
+    <div class="chart" id="ch-daily"></div>
+    <details><summary>Table view</summary><div id="tb-daily"></div></details>
+  </article>
+
+  <article class="card">
+    <h2>Flags per day by rule</h2>
+    <p class="desc">A payment can trigger more than one rule, so the stack can exceed the number of flagged payments.</p>
+    <div class="legend" id="lg-flags"></div>
+    <div class="chart" id="ch-flags"></div>
+    <details><summary>Table view</summary><div id="tb-flags"></div></details>
+  </article>
+
+  <article class="card">
+    <h2>Riskiest corridors</h2>
+    <p class="desc">Share of payments flagged, by sender country to receiver country (corridors with at least 20 payments). The spread is narrow because the anomalies were injected evenly; on real data this is where concentrated risk would show.</p>
+    <div class="chart" id="ch-corr"></div>
+    <details><summary>Table view</summary><div id="tb-corr"></div></details>
+  </article>
+
+  <article class="card">
+    <h2>Detection rules vs the answer key</h2>
+    <p class="desc">Precision and recall of each SQL rule against the labels the generator injected.</p>
+    <div id="tb-rules"></div>
+    <p class="caveat">The data is synthetic and the anomalies were injected by the same author who wrote the rules. Near-perfect recall shows the rules work as designed, not that they would catch real fraud.</p>
+  </article>
+
+  <article class="card">
+    <h2>Data quality</h2>
+    <p class="desc" id="dq-desc"></p>
+    <div id="tb-dq"></div>
+    <details><summary>Quarantine reasons</summary><div id="tb-quar"></div></details>
+  </article>
+</section>
+</main>
+<div id="tip" role="status"></div>
+
+<script>
+const D = /*__DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s) => document.querySelector(s);
+const nf = new Intl.NumberFormat("en-US");
+const money = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(0) + "K" : "$" + Math.round(v);
+const axisMoney = (v) => v >= 1e6 ? (v / 1e6) + "M" : v >= 1e3 ? (v / 1e3) + "K" : String(v);
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const dayLabel = (s) => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function h(tag, attrs, text) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function s(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function table(headers, rows, numCols = []) {
+  const t = h("table");
+  const tr = h("tr");
+  headers.forEach((x, i) => tr.appendChild(h("th", numCols.includes(i) ? { class: "num" } : {}, x)));
+  t.appendChild(h("thead")).appendChild(tr);
+  const tb = h("tbody");
+  rows.forEach((r) => {
+    const row = h("tr");
+    r.forEach((c, i) => row.appendChild(h("td", numCols.includes(i) ? { class: "num" } : {}, String(c))));
+    tb.appendChild(row);
+  });
+  t.appendChild(tb);
+  return t;
+}
+function legend(host, items) {
+  host.textContent = "";
+  items.forEach(([name, color, kind]) => {
+    const sp = h("span");
+    sp.appendChild(h("i", { class: kind === "line" ? "key-line" : "key-rect", style: "background:" + color }));
+    sp.appendChild(document.createTextNode(name));
+    host.appendChild(sp);
+  });
+}
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v || 1)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+const tip = $("#tip");
+function showTip(ev, title, rows) {
+  tip.textContent = "";
+  tip.appendChild(h("div", { class: "t" }, title));
+  rows.forEach(([name, val, color]) => {
+    const r = h("div", { class: "r" });
+    const l = h("span");
+    if (color) l.appendChild(h("i", { class: "k", style: "background:" + color }));
+    l.appendChild(document.createTextNode(name));
+    r.appendChild(l);
+    r.appendChild(h("b", {}, val));
+    tip.appendChild(r);
+  });
+  tip.style.display = "block";
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + hh > innerHeight - 8) y = ev.clientY - hh - 14;
+  tip.style.left = Math.max(8, x) + "px";
+  tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+function frame(host, height, m) {
+  const w = Math.max(280, host.clientWidth);
+  const svg = s("svg", { viewBox: `0 0 ${w} ${height}`, height, role: "img" });
+  return { svg, w, iw: w - m.l - m.r, ih: height - m.t - m.b };
+}
+function yAxis(svg, f, ticks, fmt, m) {
+  ticks.forEach((t) => {
+    const y = m.t + f.ih - (t / f.max) * f.ih;
+    svg.appendChild(s("line", { x1: m.l, x2: m.l + f.iw, y1: y, y2: y, stroke: t === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }));
+    svg.appendChild(s("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, fmt(t)));
+  });
+}
+
+/* ---------- line chart: daily value ---------- */
+function drawDaily() {
+  const host = $("#ch-daily"); host.textContent = "";
+  const m = { l: 48, r: 56, t: 12, b: 26 };
+  const f = frame(host, 260, m);
+  const n = D.daily.length;
+  f.max = niceMax(Math.max(...D.daily.map((d) => d.total_usd)));
+  const ticks = [0, 1, 2, 3, 4].map((i) => (f.max / 4) * i);
+  const X = (i) => m.l + (n === 1 ? f.iw / 2 : (i / (n - 1)) * f.iw);
+  const Y = (v) => m.t + f.ih - (v / f.max) * f.ih;
+  yAxis(f.svg, f, ticks, axisMoney, m);
+  const step = Math.ceil(n / 8);
+  D.daily.forEach((d, i) => { if (i % step === 0) f.svg.appendChild(s("text", { x: X(i), y: m.t + f.ih + 18, "text-anchor": "middle" }, dayLabel(d.date))); });
+  const series = [["Daily total", "total_usd", "--s1"], ["7-day average", "avg7", "--s2"]];
+  series.forEach(([, key, col]) => {
+    const pts = D.daily.map((d, i) => `${X(i)},${Y(d[key])}`).join(" ");
+    f.svg.appendChild(s("polyline", { points: pts, fill: "none", stroke: css(col), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  });
+  const last = n - 1;
+  const ys = series.map(([, key]) => Y(D.daily[last][key]));
+  series.forEach(([name, key, col], k) => {
+    f.svg.appendChild(s("circle", { cx: X(last), cy: ys[k], r: 4, fill: css(col), stroke: css("--surface"), "stroke-width": 2 }));
+    if (Math.abs(ys[0] - ys[1]) > 14)
+      f.svg.appendChild(s("text", { x: X(last) + 10, y: ys[k] + 4, class: "val" }, money(D.daily[last][key])));
+  });
+  const cross = s("line", { y1: m.t, y2: m.t + f.ih, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" });
+  f.svg.appendChild(cross);
+  const hit = s("rect", { x: m.l, y: m.t, width: f.iw, height: f.ih, fill: "transparent", tabindex: 0 });
+  const at = (ev) => {
+    const r = f.svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * f.w - m.l;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px / f.iw) * (n - 1))));
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("visibility", "visible");
+    const d = D.daily[i];
+    showTip(ev, dayLabel(d.date), [["Daily total", money(d.total_usd), css("--s1")], ["7-day average", money(d.avg7), css("--s2")],
+      ["Payments", nf.format(d.payments)], ["Flagged", nf.format(d.flagged)]]);
+  };
+  hit.addEventListener("pointermove", at);
+  hit.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); hideTip(); });
+  f.svg.appendChild(hit);
+  f.svg.setAttribute("aria-label", "Line chart of daily payment value in USD with a 7-day average");
+  host.appendChild(f.svg);
+}
+
+/* ---------- stacked columns: flags per day ---------- */
+const RULES = [["Structuring", "structuring", "--s1"], ["Velocity", "velocity", "--s2"], ["Sanctions", "sanctioned", "--s3"], ["High-risk country", "high_risk", "--s4"]];
+function roundedTop(x, y, w, hgt, r) {
+  r = Math.min(r, hgt, w / 2);
+  return `M${x},${y + hgt}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt}Z`;
+}
+function drawFlags() {
+  const host = $("#ch-flags"); host.textContent = "";
+  const m = { l: 40, r: 8, t: 12, b: 26 };
+  const f = frame(host, 260, m);
+  const n = D.flags_by_day.length;
+  const totals = D.flags_by_day.map((d) => RULES.reduce((a, [, k]) => a + d[k], 0));
+  f.max = niceMax(Math.max(...totals));
+  yAxis(f.svg, f, [0, 1, 2, 3, 4].map((i) => (f.max / 4) * i), (v) => String(Math.round(v)), m);
+  const band = f.iw / n, bw = Math.min(24, band * 0.7);
+  const step = Math.ceil(n / 8);
+  D.flags_by_day.forEach((d, i) => {
+    const cx = m.l + band * i + band / 2;
+    if (i % step === 0) f.svg.appendChild(s("text", { x: cx, y: m.t + f.ih + 18, "text-anchor": "middle" }, dayLabel(d.date)));
+    let acc = 0;
+    const live = RULES.filter(([, k]) => d[k] > 0);
+    live.forEach(([, k, col], j) => {
+      const hgt = (d[k] / f.max) * f.ih;
+      const y = m.t + f.ih - acc - hgt;
+      const gap = j < live.length - 1 && hgt > 3 ? 2 : 0;
+      const top = j === live.length - 1;
+      const seg = top ? s("path", { d: roundedTop(cx - bw / 2, y, bw, Math.max(hgt - gap, 1), 4) })
+                      : s("rect", { x: cx - bw / 2, y, width: bw, height: Math.max(hgt - gap, 1) });
+      seg.setAttribute("fill", css(col));
+      f.svg.appendChild(seg);
+      acc += hgt;
+    });
+    const hit = s("rect", { x: m.l + band * i, y: m.t, width: band, height: f.ih, fill: "transparent", tabindex: 0 });
+    const show = (ev) => showTip(ev, dayLabel(d.date), RULES.map(([name, k, col]) => [name, nf.format(d[k]), css(col)]));
+    hit.addEventListener("pointermove", show);
+    hit.addEventListener("pointerleave", hideTip);
+    f.svg.appendChild(hit);
+  });
+  f.svg.setAttribute("aria-label", "Stacked column chart of flags per day by rule");
+  host.appendChild(f.svg);
+}
+
+/* ---------- horizontal bars: corridors ---------- */
+function drawCorr() {
+  const host = $("#ch-corr"); host.textContent = "";
+  const rows = D.corridors, rowH = 28;
+  const m = { l: 64, r: 52, t: 4, b: 4 };
+  const f = frame(host, rows.length * rowH + m.t + m.b, m);
+  const max = niceMax(Math.max(...rows.map((r) => r.rate)));
+  rows.forEach((r, i) => {
+    const y = m.t + i * rowH + rowH / 2;
+    const w = (r.rate / max) * f.iw;
+    f.svg.appendChild(s("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, `${r.from} → ${r.to}`));
+    f.svg.appendChild(s("path", { d: `M${m.l},${y - 8}H${m.l + w - 4}Q${m.l + w},${y - 8} ${m.l + w},${y - 4}V${y + 4}Q${m.l + w},${y + 8} ${m.l + w - 4},${y + 8}H${m.l}Z`, fill: css("--s1") }));
+    f.svg.appendChild(s("text", { x: m.l + w + 8, y: y + 4, class: "val" }, pct(r.rate)));
+    const hit = s("rect", { x: 0, y: y - rowH / 2, width: f.w, height: rowH, fill: "transparent", tabindex: 0 });
+    hit.addEventListener("pointermove", (ev) => showTip(ev, `${r.from} → ${r.to}`, [["Flag rate", pct(r.rate, 2)], ["Flagged", nf.format(r.flagged)], ["Payments", nf.format(r.payments)], ["Value", money(r.total_usd)]]));
+    hit.addEventListener("pointerleave", hideTip);
+    f.svg.appendChild(hit);
+  });
+  f.svg.setAttribute("aria-label", "Bar chart of the ten corridors with the highest share of flagged payments");
+  host.appendChild(f.svg);
+}
+
+/* ---------- static parts ---------- */
+function build() {
+  $("#subtitle").textContent = `Synthetic cross-border payments, ${dayLabel(D.period[0])} to ${dayLabel(D.period[1])}, ` +
+    "processed through a PySpark bronze, silver and gold pipeline. Reference data (ECB FX rates, OFAC sanctions list, FATF country list) is real; the payment messages are generated.";
+  const k = D.kpis;
+  [["Payments processed", nf.format(k.payments), `${nf.format(k.received)} messages received`],
+   ["Value processed", money(k.total_usd), "USD, converted with ECB rates"],
+   ["Flagged payments", nf.format(k.flagged), `${pct(k.flagged_rate)} of payments`],
+   ["Quarantined messages", nf.format(k.quarantined), `${pct(k.quarantine_rate, 2)} of received; ${nf.format(k.duplicates)} duplicates set aside`]
+  ].forEach(([label, value, note]) => {
+    const t = h("div", { class: "tile" });
+    t.appendChild(h("div", { class: "label" }, label));
+    t.appendChild(h("div", { class: "value" }, value));
+    t.appendChild(h("div", { class: "note" }, note));
+    $("#kpis").appendChild(t);
+  });
+  legend($("#lg-daily"), [["Daily total", "var(--s1)", "line"], ["7-day average", "var(--s2)", "line"]]);
+  legend($("#lg-flags"), RULES.map(([n, , c]) => [n, `var(${c})`, "rect"]));
+  $("#tb-daily").appendChild(table(["Date", "Payments", "Total USD", "7-day avg USD", "Flagged"],
+    D.daily.map((d) => [d.date, nf.format(d.payments), nf.format(Math.round(d.total_usd)), nf.format(Math.round(d.avg7)), nf.format(d.flagged)]), [1, 2, 3, 4]));
+  $("#tb-flags").appendChild(table(["Date", ...RULES.map((r) => r[0])],
+    D.flags_by_day.map((d) => [d.date, ...RULES.map(([, key]) => d[key])]), [1, 2, 3, 4]));
+  $("#tb-corr").appendChild(table(["Corridor", "Payments", "Flagged", "Flag rate"],
+    D.corridors.map((c) => [`${c.from} → ${c.to}`, c.payments, c.flagged, pct(c.rate, 2)]), [1, 2, 3]));
+  const names = { structuring: "Structuring", velocity: "Velocity", sanctioned: "Sanctions", high_risk: "High-risk country" };
+  $("#tb-rules").appendChild(table(["Rule", "Precision", "Recall", "F1", "TP", "FP", "FN"],
+    D.rules.map((r) => [names[r.rule] || r.rule, r.precision.toFixed(3), r.recall.toFixed(3), r.f1.toFixed(3), r.true_positives, r.false_positives, r.false_negatives]), [1, 2, 3, 4, 5, 6]));
+  const rec = D.reconciliation;
+  $("#dq-desc").textContent = `Reconciliation: every received message is a clean payment, a quarantined message or a duplicate. ${rec.balanced} of ${rec.days} file-days balance.`;
+  const t = table(["Check", "Result", "Detail"], D.checks.map((c) => [c.name, "", c.detail]));
+  [...t.querySelectorAll("tbody tr")].forEach((tr, i) => {
+    const ok = D.checks[i].passed;
+    const st = h("span", { class: "status " + (ok ? "ok" : "fail") }, (ok ? "✓ " : "✕ ") + (ok ? "Passed" : "Failed"));
+    tr.children[1].appendChild(st);
+  });
+  $("#tb-dq").appendChild(t);
+  $("#tb-quar").appendChild(table(["Reason", "Messages"], D.quarantine.map((q) => [q.reason, q.messages]), [1]));
+}
+function draw() { drawDaily(); drawFlags(); drawCorr(); }
+const forced = new URLSearchParams(location.search).get("theme");
+if (forced === "light" || forced === "dark") document.documentElement.dataset.theme = forced;
+build(); draw();
+let t0; new ResizeObserver(() => { clearTimeout(t0); t0 = setTimeout(draw, 80); }).observe(document.body);
+$("#theme").addEventListener("click", () => {
+  const dark = (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  draw();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+</body>
+</html>

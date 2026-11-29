@@ -19,7 +19,7 @@ PARSED_SCHEMA = T.StructType(
     [
         T.StructField("payment_id", T.StringType()),
         T.StructField("msg_format", T.StringType()),
-        T.StructField("created_ts", T.TimestampType()),
+        T.StructField("created_ts", T.StringType()),
         T.StructField("amount", T.DoubleType()),
     ]
     + [T.StructField(f, T.StringType()) for f in FIELDS[4:]]
@@ -32,6 +32,9 @@ BIC_RE = r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$"
 def _parse(raw, fmt):
     try:
         r = parse_message(raw, fmt)
+        # Passed as text and cast in Spark: a naive datetime returned from a UDF
+        # would be shifted by the machine's local timezone.
+        r["created_ts"] = r["created_ts"].isoformat(sep=" ")
         return tuple(r[f] for f in FIELDS) + (None,)
     except ParseError as e:
         return tuple([None] * len(FIELDS)) + (str(e),)
@@ -58,7 +61,8 @@ def build_silver(spark):
         "source_file", "msg_format", _id_hint(F.col("raw_message")).alias("payment_id_hint"),
         F.col("p.error").alias("reason"), "raw_message")
 
-    ok = parsed.filter(F.col("p.error").isNull()).select("p.*", "source_file", "raw_message").drop("error")
+    ok = (parsed.filter(F.col("p.error").isNull()).select("p.*", "source_file", "raw_message").drop("error")
+          .withColumn("created_ts", F.to_timestamp("created_ts")))
 
     # 2) validation rules
     reason = (
