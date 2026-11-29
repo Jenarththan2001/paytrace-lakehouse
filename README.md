@@ -94,6 +94,9 @@ Detection rules (plain SQL in `src/paytrace/sql/`) scored against the generator'
 
 **Read these numbers carefully.** The data is synthetic and the anomalies were injected by the same author who wrote the rules, so recall near 1.0 shows the rules work as designed, not that they would catch real fraud. The structuring false positives are ordinary payments just under the threshold from a sender who also structured within 24 hours. Real evaluation would need labelled real data, fuzzy name matching and tuned thresholds.
 
+## Learning guide
+New to the topic? [`docs/learning/`](docs/learning/README.md) explains every part of this project section by section: why it exists, the theory, how the code does it, diagrams, exercises and the bugs found along the way.
+
 ## Dashboards
 ![PayTrace dashboard](docs/dashboard.png)
 
