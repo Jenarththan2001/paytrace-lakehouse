@@ -7,6 +7,7 @@ import sys
 
 from .bronze import build_bronze
 from .dq import run_checks
+from .gold import build_gold
 from .silver import build_silver
 from .spark import get_spark
 
@@ -16,7 +17,12 @@ def main():
     spark.sparkContext.setLogLevel("ERROR")
     print("bronze rows:", build_bronze(spark))
     print("silver:", build_silver(spark))
+    gold = build_gold(spark)
+    print("gold:", json.dumps(gold, indent=2))
     report = run_checks(spark)
+    if gold["unbalanced_days"]:
+        report["checks"].append({"check": "daily reconciliation balanced", "passed": False,
+                                 "detail": f"{gold['unbalanced_days']} unbalanced day(s)"})
     print(json.dumps(report, indent=2, default=str))
     failed = [c for c in report["checks"] if not c["passed"]]
     if failed:

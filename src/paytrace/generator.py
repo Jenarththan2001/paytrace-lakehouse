@@ -87,6 +87,10 @@ def base_payment(rng, senders, day, pid):
     }
 
 
+def tag(p, name):
+    p["anomaly"] = f'{p["anomaly"]}|{name}' if p["anomaly"] else name
+
+
 def to_pacs008(p, malformed=False):
     s = p["sender"]
     cdtr_acct = "" if malformed else f"<CdtrAcct><Id><Othr><Id>{p['bene_account']}</Id></Othr></Id></CdtrAcct>"
@@ -140,7 +144,8 @@ def generate(days, per_day, seed, start):
             for k in range(rng.randint(3, 6)):
                 counter += 1
                 p = base_payment(rng, senders, day, f"PT{counter:08d}")
-                p.update(sender=s, ccy="USD", amount=round(rng.uniform(9_000, 9_900), 2), anomaly="structuring")
+                p.update(sender=s, ccy="USD", amount=round(rng.uniform(9_000, 9_900), 2))
+                tag(p, "structuring")
                 payments.append(p)
         for _ in range(max(1, per_day // 150)):  # velocity
             s = rng.choice(senders)
@@ -149,12 +154,16 @@ def generate(days, per_day, seed, start):
                 counter += 1
                 p = base_payment(rng, senders, day, f"PT{counter:08d}")
                 p["ts"] = datetime.combine(day, datetime.min.time()) + timedelta(seconds=t0 + k * rng.randint(20, 90))
-                p.update(sender=s, anomaly="velocity")
+                p.update(sender=s)
+                tag(p, "velocity")
                 payments.append(p)
         for p in rng.sample(payments, max(1, per_day // 200)):  # sanctioned
-            p.update(bene_name=rng.choice(sdn), anomaly="sanctioned")
+            p.update(bene_name=rng.choice(sdn))
+            tag(p, "sanctioned")
         for p in rng.sample([x for x in payments if not x["anomaly"]], max(1, per_day // 200)):  # high risk
-            p.update(bene_country=rng.choice(HIGH_RISK), anomaly="high_risk")
+            hr_country = rng.choice(HIGH_RISK)
+            p.update(bene_country=hr_country, bene_bic=bic(rng, hr_country))
+            tag(p, "high_risk")
 
         rng.shuffle(payments)
         xml_rows, mt_rows = [], []
