@@ -110,6 +110,7 @@ def to_mt103(p):
     return (
         f'{{1:F01{s["bic"]}0000000000}}{{2:I103{p["bene_bic"]}N}}{{4:\n'
         f':20:{p["payment_id"]}\n:23B:CRED\n'
+        f':13C:/SNDTIME/{p["ts"].strftime("%H%M")}+0000\n'
         f':32A:{p["ts"].strftime("%y%m%d")}{p["ccy"]}{amt}\n'
         f':50K:/{s["account"]}\n{s["name"]}\n'
         f':57A:{p["bene_bic"]}\n'
