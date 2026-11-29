@@ -15,15 +15,20 @@ A PySpark lakehouse pipeline (bronze, silver, gold) that processes cross-border 
 No data from any employer or private system is used.
 
 ## Quick start
+Needs Java 11 or 17 and Python 3.10 to 3.12. On Windows, run Spark inside WSL (Ubuntu), because Spark file writes need Hadoop's Windows helper.
 ```
 pip install -r requirements.txt
 python scripts/download_reference_data.py
+PYTHONPATH=src python -m paytrace.generator --days 14 --per-day 2000
+PYTHONPATH=src python -m paytrace.run_pipeline      # bronze -> silver -> data quality checks
+PYTHONPATH=src pytest -q tests
 ```
+Set `PAYTRACE_LAKE=/some/path` to put the lake outside the repo.
 
 ## Plan
 1. Reference data download (done)
-2. Payment message generator with injected errors and ground-truth labels
-3. Bronze ingestion, silver cleaning and data quality checks
+2. Payment message generator with injected errors and ground-truth labels (done)
+3. Bronze ingestion, silver cleaning, USD conversion and data quality checks (done)
 4. Gold tables: reconciliation, structuring and velocity flags, corridor stats
 5. Tests, CI, dashboard and an evaluation of the detection rules
 
