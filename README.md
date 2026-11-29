@@ -14,6 +14,56 @@ A PySpark lakehouse pipeline (bronze, silver, gold) that processes cross-border 
 
 No data from any employer or private system is used.
 
+## Architecture
+```mermaid
+flowchart LR
+    subgraph SRC[Sources]
+        G[Message generator<br/>pacs.008 XML + MT103 text<br/>with injected anomalies]
+        ECB[ECB FX rates]
+        OFAC[OFAC SDN list]
+        FATF[FATF country list]
+    end
+
+    subgraph BRONZE[Bronze: raw]
+        B[(messages<br/>as received)]
+    end
+
+    subgraph SILVER[Silver: clean]
+        P[(payments<br/>USD, unique)]
+        Q[(quarantine<br/>+ reason)]
+        D[(duplicates)]
+    end
+
+    subgraph GOLD[Gold: analytics]
+        S[(scored payments<br/>4 SQL rules)]
+        R[(daily<br/>reconciliation)]
+        C[(corridor stats)]
+        V[(daily volume)]
+        E[(rule evaluation)]
+    end
+
+    G --> B
+    B -->|parse both formats,<br/>validate, dedupe| P
+    B --> Q
+    B --> D
+    ECB -->|convert to USD| P
+    P --> S
+    OFAC -->|sanctions screening| S
+    FATF -->|high-risk countries| S
+    P --> R
+    Q --> R
+    D --> R
+    S --> C
+    S --> V
+    S --> E
+    G -.->|answer key| E
+    S --> X[CSV export]
+    X --> H[HTML dashboard]
+    X --> PB[Power BI report]
+```
+
+Every message received lands in exactly one place (clean payment, quarantine or duplicate), and the daily reconciliation checks that nothing goes missing.
+
 ## Quick start
 Needs Java 11 or 17 and Python 3.10 to 3.12. On Windows, run Spark inside WSL (Ubuntu), because Spark file writes need Hadoop's Windows helper.
 ```
@@ -23,6 +73,7 @@ PYTHONPATH=src python -m paytrace.generator --days 14 --per-day 2000
 PYTHONPATH=src python -m paytrace.run_pipeline      # bronze -> silver -> data quality checks
 PYTHONPATH=src pytest -q tests
 ```
+GitHub Actions (`.github/workflows/ci.yml`) runs the tests on every push, then an end-to-end run on a small generated sample.
 Set `PAYTRACE_LAKE=/some/path` to put the lake outside the repo.
 
 ## Results (14 days, 31,601 messages)
@@ -56,7 +107,7 @@ Detection rules (plain SQL in `src/paytrace/sql/`) scored against the generator'
 3. Bronze ingestion, silver cleaning, USD conversion and data quality checks (done)
 4. Gold tables: reconciliation, structuring and velocity flags, corridor stats (done)
 5. Dashboards: HTML (done) and Power BI (guide written, report to be built)
-6. CI and architecture diagram
+6. CI (GitHub Actions) and architecture diagram (done)
 
 ## License
 MIT

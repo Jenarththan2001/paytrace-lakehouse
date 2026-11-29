@@ -27,9 +27,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "data" / "raw"
-REF = ROOT / "data" / "reference"
+from .paths import RAW, REF
 
 THRESHOLD_USD = 10_000
 CURRENCIES = ["USD", "EUR", "GBP", "JPY", "CHF", "AUD", "CAD", "SGD", "INR"]
